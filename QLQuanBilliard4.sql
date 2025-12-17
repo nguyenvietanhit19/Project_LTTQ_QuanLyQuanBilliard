@@ -1,0 +1,249 @@
+﻿-- ======================================
+-- TẠO DATABASE
+-- ======================================
+CREATE DATABASE QLQuanBilliard4
+GO
+USE QLQuanBilliard4
+GO
+
+-- ======================================
+-- BẢNG NHÂN VIÊN
+-- ======================================
+CREATE TABLE NHANVIEN (
+    IDNV NVARCHAR(50) PRIMARY KEY,
+    HOTENNV NVARCHAR(50),
+    NGAYSINH DATETIME,
+    CCCD NVARCHAR(15) UNIQUE,
+    SODT NVARCHAR(20),
+    MATKHAU NVARCHAR(50) NOT NULL DEFAULT N'12345678',
+    QUYENADMIN BIT,
+    TENDANGNHAP NVARCHAR(50) NOT NULL DEFAULT N'nv00',
+    HIENTHI BIT
+);
+GO
+
+-- ======================================
+-- BẢNG KHÁCH HÀNG
+-- ======================================
+CREATE TABLE KHACHHANG (
+    IDKH NVARCHAR(50) PRIMARY KEY,
+    HOTEN NVARCHAR(50),
+    DCHI NVARCHAR(100),
+    SODT NVARCHAR(10)
+);
+GO
+
+-- ======================================
+-- BẢNG BÀN
+-- ======================================
+CREATE TABLE BAN (
+    IDBAN NVARCHAR(50) PRIMARY KEY,
+    GIATIEN MONEY,
+    TRANGTHAI BIT -- 0 = trống, 1 = đang sử dụng
+);
+GO
+
+-- ======================================
+-- BẢNG PHIÊN CHƠI (CHỈ LƯU GIỜ CHƠI)
+-- ======================================
+CREATE TABLE PHIENCHOI (
+    IDPHIEN NVARCHAR(50) PRIMARY KEY,
+    IDBAN NVARCHAR(50),
+    GIOBATDAU DATETIME,
+    GIOKETTHUC DATETIME NULL,
+    FOREIGN KEY (IDBAN) REFERENCES BAN(IDBAN)
+);
+GO
+
+-- ======================================
+-- BẢNG DỊCH VỤ
+-- ======================================
+CREATE TABLE DICHVU (
+    IDDV NVARCHAR(50) PRIMARY KEY,
+    TENDV NVARCHAR(50),
+    GIATIEN MONEY,
+    SOLUONG INT,
+    HIENTHI BIT
+);
+GO
+
+-- ======================================
+-- BẢNG HÓA ĐƠN
+-- ======================================
+CREATE TABLE HOADON (
+    IDHD NVARCHAR(50) PRIMARY KEY,
+    IDPHIEN NVARCHAR(50),
+    IDKH NVARCHAR(50),
+    IDNV NVARCHAR(50),
+    NGAYLAP DATETIME,
+    TONGTIEN MONEY,
+    TRANGTHAI BIT, -- 0 = chưa thanh toán, 1 = đã thanh toán
+    FOREIGN KEY (IDPHIEN) REFERENCES PHIENCHOI(IDPHIEN),
+    FOREIGN KEY (IDKH) REFERENCES KHACHHANG(IDKH),
+    FOREIGN KEY (IDNV) REFERENCES NHANVIEN(IDNV)
+);
+GO
+
+-- ======================================
+-- BẢNG HÓA ĐƠN - DỊCH VỤ
+-- ======================================
+CREATE TABLE HOADONDV (
+    IDHD NVARCHAR(50),
+    IDDV NVARCHAR(50),
+    SOLUONG INT,
+    PRIMARY KEY (IDHD, IDDV),
+    FOREIGN KEY (IDHD) REFERENCES HOADON(IDHD),
+    FOREIGN KEY (IDDV) REFERENCES DICHVU(IDDV)
+);
+GO
+
+-- ======================================
+-- 9. DỮ LIỆU MẪU (10 bản ghi mỗi bảng)
+-- ======================================
+
+-- NHÂN VIÊN
+INSERT INTO NHANVIEN VALUES
+('NV001', N'Nguyen Van A', '1998-05-12', '012345678901', '0911000001', N'12345678', 1, N'nv001', 1),
+('NV002', N'Tran Thi B', '1999-08-20', '012345678902', '0911000002', N'12345678', 0, N'nv002', 1),
+('NV003', N'Le Van C', '2000-02-25', '012345678903', '0911000003', N'12345678', 0, N'nv003', 1),
+('NV004', N'Pham Thi D', '1997-11-02', '012345678904', '0911000004', N'12345678', 0, N'nv004', 1),
+('NV005', N'Hoang Van E', '1996-07-15', '012345678905', '0911000005', N'12345678', 0, N'nv005', 1),
+('NV006', N'Dang Thi F', '1998-01-10', '012345678906', '0911000006', N'12345678', 0, N'nv006', 1),
+('NV007', N'Vu Van G', '1995-09-18', '012345678907', '0911000007', N'12345678', 0, N'nv007', 1),
+('NV008', N'Nguyen Thi H', '2001-03-27', '012345678908', '0911000008', N'12345678', 0, N'nv008', 1),
+('NV009', N'Tran Van I', '1994-06-14', '012345678909', '0911000009', N'12345678', 0, N'nv009', 1),
+('NV010', N'Le Thi K', '1993-08-22', '012345678910', '0911000010', N'12345678', 0, N'nv010', 1);
+
+
+-- KHÁCH HÀNG
+INSERT INTO KHACHHANG VALUES
+('KH001', N'Nguyen Duc Minh', N'Ha Noi', '0921111111'),
+('KH002', N'Tran Thanh Hai', N'Hai Phong', '0922222222'),
+('KH003', N'Pham Quang Hung', N'Nam Dinh', '0923333333'),
+('KH004', N'Le Thi Thu', N'Thai Binh', '0924444444'),
+('KH005', N'Do Van Nam', N'Ha Noi', '0925555555'),
+('KH006', N'Bui Thi Lan', N'Bac Giang', '0926666666'),
+('KH007', N'Pham Van Son', N'Ninh Binh', '0927777777'),
+('KH008', N'Nguyen Thi Ha', N'Ha Nam', '0928888888'),
+('KH009', N'Tran Van Quang', N'Thanh Hoa', '0929999999'),
+('KH010', N'Le Van Tien', N'Hai Duong', '0920000000');
+
+
+-- BÀN
+INSERT INTO BAN VALUES
+('B001', 40000, 0),
+('B002', 40000, 0),
+('B003', 50000, 0),
+('B004', 50000, 1),
+('B005', 60000, 0),
+('B006', 60000, 1),
+('B007', 70000, 0),
+('B008', 70000, 1),
+('B009', 80000, 0),
+('B010', 80000, 1);
+
+
+-- DỊCH VỤ
+INSERT INTO DICHVU VALUES
+('DV001', N'Coca-Cola', 15000, 100, 1),
+('DV002', N'Pepsi', 15000, 90, 1),
+('DV003', N'Trà chanh', 12000, 80, 1),
+('DV004', N'Bia Tiger', 25000, 75, 1),
+('DV005', N'Sting dâu', 15000, 70, 1),
+('DV006', N'Khoai tây chiên', 30000, 60, 1),
+('DV007', N'Hạt hướng dương', 20000, 50, 1),
+('DV008', N'Cafe sữa đá', 25000, 40, 1),
+('DV009', N'Nước lọc Lavie', 10000, 120, 1),
+('DV010', N'Mì xào bò', 45000, 30, 1);
+
+update DICHVU
+set GIATIEN = '12000.123'
+where IDDV = 'DV003'
+
+select * from DICHVU
+
+-- PHIÊN CHƠI
+INSERT INTO PHIENCHOI VALUES
+('P301020251', 'B001', '2025-10-30 09:00:00', '2025-10-30 10:30:00'),
+('P301020252', 'B002', '2025-10-30 10:00:00', '2025-10-30 11:00:00'),
+('P301020253', 'B003', '2025-10-30 11:30:00', '2025-10-30 12:30:00'),
+('P301020254', 'B004', '2025-10-30 12:45:00', '2025-10-30 13:45:00'),
+('P301020255', 'B005', '2025-10-30 14:00:00', NULL),
+('P301020256', 'B006', '2025-10-30 14:30:00', NULL),
+('P301020257', 'B007', '2025-10-30 15:00:00', '2025-10-30 16:15:00'),
+('P301020258', 'B008', '2025-10-30 16:30:00', NULL),
+('P301020259', 'B009', '2025-10-30 17:00:00', '2025-10-30 18:00:00'),
+('P301020260', 'B010', '2025-10-30 18:30:00', '2025-10-30 20:00:00');
+
+
+-- HÓA ĐƠN
+INSERT INTO HOADON VALUES
+('HD301020251', 'P301020251', 'KH001', 'NV001', '2025-10-30 10:35:00', 90000, 1),
+('HD301020252', 'P301020252', 'KH002', 'NV002', '2025-10-30 11:05:00', 80000, 1),
+('HD301020253', 'P301020253', 'KH003', 'NV003', '2025-10-30 12:40:00', 95000, 1),
+('HD301020254', 'P301020254', 'KH004', 'NV004', '2025-10-30 13:50:00', 100000, 1),
+('HD301020255', 'P301020255', 'KH005', 'NV005', NULL, 0, 0),
+('HD301020256', 'P301020256', 'KH006', 'NV006', NULL, 0, 0),
+('HD301020257', 'P301020257', 'KH007', 'NV007', '2025-10-30 16:20:00', 120000, 1),
+('HD301020258', 'P301020258', 'KH008', 'NV008', NULL, 0, 0),
+('HD301020259', 'P301020259', 'KH009', 'NV009', '2025-10-30 18:05:00', 130000, 1),
+('HD301020260', 'P301020260', 'KH010', 'NV010', '2025-10-30 20:10:00', 150000, 1);
+
+
+-- HÓA ĐƠN - DỊCH VỤ
+INSERT INTO HOADONDV VALUES
+('HD301020251', 'DV001', 2),
+('HD301020252', 'DV002', 3),
+('HD301020253', 'DV004', 1),
+('HD301020254', 'DV005', 2),
+('HD301020255', 'DV006', 1),
+('HD301020256', 'DV007', 2),
+('HD301020257', 'DV008', 1),
+('HD301020258', 'DV009', 2),
+('HD301020259', 'DV010', 1),
+('HD301020260', 'DV003', 2);
+GO
+
+
+
+select * from BAN
+select * from HOADONDV where IDHD = 'HD011120251'
+select * from HOADON 
+select * from NHANVIEN
+select * from DICHVU
+select * from KHACHHANG
+
+SELECT IDHD, IDKH FROM HOADON WHERE IDHD LIKE 'HD02112025%' 
+
+update BAN
+set TRANGTHAI = 0
+where IDBAN = 'B001'
+
+select TONGTIEN
+from HOADON hd
+WHERE IDHD = '021120256'
+
+select IDHD, pc.IDPHIEN, GIOBATDAU, GIOKETTHUC
+from HOADON hd
+join PHIENCHOI pc on pc.IDPHIEN = hd.IDPHIEN 
+where IDHD Like 'HD03112025%'
+
+update BAN
+set TRANGTHAI = 0
+where IDBAN = 'B005'
+
+
+-- Xem danh sách hóa đơn đang xử lý
+SELECT HD.IDHD, KH.HOTEN, BAN.IDBAN, PC.GIOBATDAU
+FROM HOADON HD
+JOIN PHIENCHOI PC ON HD.IDPHIEN = PC.IDPHIEN
+LEFT JOIN BAN ON PC.IDBAN = BAN.IDBAN
+LEFT JOIN KHACHHANG KH ON HD.IDKH = KH.IDKH
+WHERE HD.TRANGTHAI = 0;
+
+-- Xem chi tiết hóa đơn + dịch vụ
+SELECT HD.IDHD, DV.TENDV, HDV.SOLUONG, DV.GIATIEN
+FROM HOADONDV HDV
+JOIN DICHVU DV ON HDV.IDDV = DV.IDDV
+JOIN HOADON HD ON HDV.IDHD = HD.IDHD
+WHERE HD.IDHD = 'HD301020255';
